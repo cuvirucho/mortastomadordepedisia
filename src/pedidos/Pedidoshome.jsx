@@ -3,11 +3,14 @@ import { useNavigate, useParams } from "react-router-dom";
 import { obtenerPlatosComplejos } from "../Firebase/PlatosComplejos";
 import Navar from "../utilidales/Navar";
 import { guardarPedidoMesa } from "../Firebase/PedidosMesa";
+import { db } from "../Firebase/Firebase";
+import { doc, getDoc } from "firebase/firestore";
 
 const Pedidoshome = () => {
   const [menu, setMenu] = useState({});
   const { numero } = useParams();
   const navigation = useNavigate();
+  const [pedidoExistente, setPedidoExistente] = useState([]);
   const [extras, setExtras] = useState({});
   const [cantidades, setCantidades] = useState({});
   const [search, setSearch] = useState("");
@@ -24,6 +27,22 @@ const Pedidoshome = () => {
   // Estado para modal de confirmación de pedido agregado
   const [modalConfirmacion, setModalConfirmacion] = useState(false);
   const [pedidoAgregado, setPedidoAgregado] = useState(null);
+
+  // 🔹 Cargar pedido existente de la mesa desde Firestore (1 lectura al montar)
+  useEffect(() => {
+    const cargarPedidoExistente = async () => {
+      try {
+        const snap = await getDoc(doc(db, "pedidos", `mesa${numero}`));
+        if (snap.exists()) {
+          const items = snap.data().items;
+          if (Array.isArray(items)) setPedidoExistente(items);
+        }
+      } catch (e) {
+        console.error("Error cargando pedido existente:", e);
+      }
+    };
+    cargarPedidoExistente();
+  }, [numero]);
 
   useEffect(() => {
     const cargarPlatos = async () => {
@@ -135,34 +154,18 @@ const Pedidoshome = () => {
       return;
     }
 
-    // Leer lo que ya hay en localStorage
-    const pedidoExistenteJSON = localStorage.getItem(`mesa${numero}`);
-    let pedidoExistente = [];
-    if (pedidoExistenteJSON) {
-      try {
-        pedidoExistente = JSON.parse(pedidoExistenteJSON);
-        if (!Array.isArray(pedidoExistente)) pedidoExistente = [];
-      } catch {
-        pedidoExistente = [];
-      }
-    }
-
-    // Combinar pedidos anteriores con los nuevos
+    // Combinar con lo que ya había en Firestore
     const pedidosCombinados = [...pedidoExistente, ...ordenes];
+    const esNuevo = pedidoExistente.length === 0;
 
     const resumen = pedidosCombinados.map((o) => `${o.nombre}`).join(" | ");
+    alert("✅ Tu pedido ha sido enviado: " + resumen + ". ¡Gracias!");
 
-    const mensaje = `Tu pedido ha sido enviado: ${resumen}. ¡Gracias!`;
-    alert("✅ " + mensaje);
-
-    // Guardar la combinación en localStorage
-    localStorage.setItem(`mesa${numero}`, JSON.stringify(pedidosCombinados));
-
-    // Guardar/actualizar también en Firebase (colección pedidos)
-    guardarPedidoMesa(numero, pedidosCombinados, pedidoExistente.length === 0);
+    // Guardar en Firebase (única fuente de verdad)
+    guardarPedidoMesa(numero, pedidosCombinados, [], {}, esNuevo);
 
     setOrdenes([]);
-    ira(); // Redirigir a la mesa actual
+    ira();
   };
 
   /*fin d eenviar oden */

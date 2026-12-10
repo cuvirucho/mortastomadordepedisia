@@ -22,18 +22,14 @@ const Homepediweb = () => {
   const userEmail = "principamorasadmi@moritas.com";
   const [bntpdilis, setbntpdilis] = useState(true);
 
-  const [pedidosListos, setPedidosListos] = useState(() => {
-    // Cargar del localStorage al iniciar
-    const saved = localStorage.getItem("pedidosListos");
-    return saved ? JSON.parse(saved) : {};
-  });
+  // Estado solo en memoria de sesión (no se persiste)
+  const [pedidosListos, setPedidosListos] = useState({});
 
   /*PEDIOS LISOTAS*/
 
   const marcarPedidoListo = (pedidoId, pedidoData) => {
     const updated = { ...pedidosListos, [pedidoId]: true };
     setPedidosListos(updated);
-    localStorage.setItem("pedidosListos", JSON.stringify(updated));
 
     // Aquí puedes hacer algo con pedidoData si lo necesitas
     setbntpdilis(false);
@@ -130,7 +126,6 @@ const Homepediweb = () => {
         ...doc.data(),
       }));
       setPedidos(updatedPedidos);
-      localStorage.setItem("paymentData", JSON.stringify(updatedPedidos));
     });
 
     return () => unsubscribe();

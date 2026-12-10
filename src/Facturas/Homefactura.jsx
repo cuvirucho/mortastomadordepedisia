@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { data, useNavigate, useParams } from "react-router-dom";
+import React, { useState } from 'react';
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import jsPDF from 'jspdf';
 
 import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
@@ -8,21 +8,13 @@ import autoTable from 'jspdf-autotable';
 
 const Homefactura = () => {
   const { numero } = useParams();
+  const { state } = useLocation();
 
   // ----------------- Hooks -----------------
-  const [factura, setFactura] = useState(null);
- const [loading, setLoading] = useState(false); // 👈 estado de carga
+  const [factura] = useState(state || null);
+  const [loading, setLoading] = useState(false);
 
   const [pdfUrl, setPdfUrl] = useState("");
-
-  // ----------------- Cargar factura -----------------
-  
-  
-
-  useEffect(() => {
-    const data = localStorage.getItem("facturaActual");
-    if (data) setFactura(JSON.parse(data));
-  }, []);
 
 
 

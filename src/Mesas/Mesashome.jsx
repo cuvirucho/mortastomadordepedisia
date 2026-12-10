@@ -14,8 +14,8 @@ import {
   increment,
 } from "firebase/firestore";
 import {
-  EVENTO_MESAS,
   eliminarPedidoMesa,
+  escucharPedidoMesa,
   guardarPedidoMesa,
 } from "../Firebase/PedidosMesa";
 
@@ -33,9 +33,7 @@ const Mesashome = () => {
   const [modalParcialActivo, setModalParcialActivo] = useState(false);
 
   const [tipoPago, setTipoPago] = useState(null);
-  const [pagosPorItem, setPagosPorItem] = useState(
-    JSON.parse(localStorage.getItem("pagosPorItem")) || {},
-  );
+  const [pagosPorItem, setPagosPorItem] = useState({});
 
   // 🔹 nuevos estados para el modal del vuelto
   const [mostrarModalVuelto, setMostrarModalVuelto] = useState(false);
@@ -43,77 +41,44 @@ const Mesashome = () => {
   const [vuelto, setVuelto] = useState(0);
   const [accionPago, setAccionPago] = useState(null); // "completo" o "parcial"
 
+  // 🔹 Cargar y escuchar datos de la mesa desde Firestore (sin localStorage)
   useEffect(() => {
-    const data = localStorage.getItem(`mesa${numero}`);
-    if (data) setPedido(JSON.parse(data));
+    const unsub = escucharPedidoMesa(numero, (data) => {
+      setPedido(data?.items || []);
+      setPagados(data?.pagados || []);
+      setPagosPorItem(data?.pagosPorItem || {});
+    });
+    return unsub;
   }, [numero]);
-
-  // 🔹 Refrescar si Firebase actualizó el localStorage de esta mesa
-  useEffect(() => {
-    const refrescar = () => {
-      try {
-        const data = JSON.parse(localStorage.getItem(`mesa${numero}`));
-        setPedido(Array.isArray(data) ? data : []);
-      } catch {
-        setPedido([]);
-      }
-    };
-    window.addEventListener(EVENTO_MESAS, refrescar);
-    return () => window.removeEventListener(EVENTO_MESAS, refrescar);
-  }, [numero]);
-
-  useEffect(() => {
-    const seleccionados =
-      JSON.parse(localStorage.getItem("itemsSeleccionados")) || [];
-    setItemsSeleccionados(seleccionados);
-
-    const pagadosGuardados = JSON.parse(localStorage.getItem("pagados")) || [];
-    setPagados(pagadosGuardados);
-  }, []);
 
   const borrarMesa = () => {
-    localStorage.removeItem(`mesa${numero}`);
     eliminarPedidoMesa(numero);
     setPedido([]);
+    setPagados([]);
+    setPagosPorItem({});
   };
 
   const borrarItem = (id) => {
     const nuevoPedido = pedido.filter((p) => p.id !== id);
-    setPedido(nuevoPedido);
-    localStorage.setItem(`mesa${numero}`, JSON.stringify(nuevoPedido));
-    guardarPedidoMesa(numero, nuevoPedido);
-
-    const nuevosSeleccionados = itemsSeleccionados.filter((i) => i !== id);
-    setItemsSeleccionados(nuevosSeleccionados);
-    localStorage.setItem(
-      "itemsSeleccionados",
-      JSON.stringify(nuevosSeleccionados),
-    );
-
     const nuevosPagados = pagados.filter((i) => i !== id);
-    setPagados(nuevosPagados);
-    localStorage.setItem("pagados", JSON.stringify(nuevosPagados));
-
     const nuevosPagos = { ...pagosPorItem };
     delete nuevosPagos[id];
+
+    setPedido(nuevoPedido);
+    setPagados(nuevosPagados);
     setPagosPorItem(nuevosPagos);
-    localStorage.setItem("pagosPorItem", JSON.stringify(nuevosPagos));
+    setItemsSeleccionados((prev) => prev.filter((i) => i !== id));
+    guardarPedidoMesa(numero, nuevoPedido, nuevosPagados, nuevosPagos);
 
     setModalitrocodigo(false);
-
     setcodgoigresado("");
     setelemtoaelimiar(null);
   };
 
   const toggleSeleccion = (id) => {
-    let nuevosItems;
-    if (itemsSeleccionados.includes(id)) {
-      nuevosItems = itemsSeleccionados.filter((i) => i !== id);
-    } else {
-      nuevosItems = [...itemsSeleccionados, id];
-    }
-    setItemsSeleccionados(nuevosItems);
-    localStorage.setItem("itemsSeleccionados", JSON.stringify(nuevosItems));
+    setItemsSeleccionados((prev) =>
+      prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id],
+    );
   };
 
   const toggleSeleccionParcial = (id) => {
@@ -190,10 +155,7 @@ const Mesashome = () => {
     setPagados(nuevosPagados);
     setPagosPorItem(nuevosPagos);
     setPedido(nuevoPedido);
-    localStorage.setItem(`mesa${numero}`, JSON.stringify(nuevoPedido));
-    guardarPedidoMesa(numero, nuevoPedido);
-    localStorage.setItem("pagados", JSON.stringify(nuevosPagados));
-    localStorage.setItem("pagosPorItem", JSON.stringify(nuevosPagos));
+    guardarPedidoMesa(numero, nuevoPedido, nuevosPagados, nuevosPagos);
 
     setItemsParcial([]);
     setTipoPago(null);
@@ -217,10 +179,7 @@ const Mesashome = () => {
     setPagados(todosIds);
     setPagosPorItem(nuevosPagos);
     setPedido(nuevoPedido);
-    localStorage.setItem(`mesa${numero}`, JSON.stringify(nuevoPedido));
-    guardarPedidoMesa(numero, nuevoPedido);
-    localStorage.setItem("pagados", JSON.stringify(todosIds));
-    localStorage.setItem("pagosPorItem", JSON.stringify(nuevosPagos));
+    guardarPedidoMesa(numero, nuevoPedido, todosIds, nuevosPagos);
 
     setTipoPago(null);
     setMostrarModalPago(false);
@@ -250,8 +209,7 @@ const Mesashome = () => {
   const resetPagados = () => {
     setPagados([]);
     setPagosPorItem({});
-    localStorage.removeItem("pagados");
-    localStorage.removeItem("pagosPorItem");
+    guardarPedidoMesa(numero, pedido, [], {});
   };
 
   const totalPedido = pedido.reduce(
@@ -416,15 +374,9 @@ const Mesashome = () => {
         }),
       ]);
 
-      const pedidosPrevios =
-        JSON.parse(localStorage.getItem("pedidosRealizados")) || [];
-      const nuevosPedidos = [...pedidosPrevios, ...pedido];
-      localStorage.setItem("pedidosRealizados", JSON.stringify(nuevosPedidos));
-
       borrarMesa();
       resetPagados();
       setItemsSeleccionados([]);
-      localStorage.removeItem("itemsSeleccionados");
 
       navigate(`/`);
       alert("✅ Pedido finalizado gracias");
@@ -438,18 +390,16 @@ const Mesashome = () => {
   };
 
   const irafactura = () => {
-    localStorage.setItem(
-      "facturaActual",
-      JSON.stringify({
+    navigate(`/factura/${numero}`, {
+      state: {
         pedido,
         total: totalPedido,
         mesa: numero,
         pagados,
         restante,
         pagosPorItem,
-      }),
-    );
-    navigate(`/factura/${numero}`);
+      },
+    });
   };
 
   /*eliminar un prducto co coidgo*/

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { EVENTO_MESAS } from "../Firebase/PedidosMesa";
+import { escucharTodasLasMesas } from "../Firebase/PedidosMesa";
 import { Link, useNavigate } from "react-router-dom";
 import { obtenerPlatosComplejos } from "../Firebase/PlatosComplejos";
 import Navar from "../utilidales/Navar";
@@ -10,13 +10,9 @@ const Home = () => {
 
   const mesas = [1, 2, 3, 4];
 
-  // 🔹 Re-renderizar cuando Firebase actualice las mesas en localStorage
-  const [, setTick] = useState(0);
-  useEffect(() => {
-    const refrescar = () => setTick((t) => t + 1);
-    window.addEventListener(EVENTO_MESAS, refrescar);
-    return () => window.removeEventListener(EVENTO_MESAS, refrescar);
-  }, []);
+  // 🔹 Mesas con pedidos activos desde Firestore (sin localStorage)
+  const [mesasData, setMesasData] = useState({});
+  useEffect(() => escucharTodasLasMesas(setMesasData), []);
 
   return (
     <section className="contfllhome">
@@ -43,9 +39,8 @@ const Home = () => {
 
         <section className="mesasaconte">
           {mesas.map((num) => {
-            const pedidosMesa =
-              JSON.parse(localStorage.getItem(`mesa${num}`)) || [];
-            const tienePedidos = pedidosMesa.length > 0;
+            const tienePedidos =
+              (mesasData[`mesa${num}`]?.items || []).length > 0;
 
             return (
               <Link
