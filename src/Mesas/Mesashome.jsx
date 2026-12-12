@@ -68,7 +68,12 @@ const Mesashome = () => {
     setPagados(nuevosPagados);
     setPagosPorItem(nuevosPagos);
     setItemsSeleccionados((prev) => prev.filter((i) => i !== id));
-    guardarPedidoMesa(numero, nuevoPedido, nuevosPagados, nuevosPagos);
+
+    if (nuevoPedido.length === 0) {
+      eliminarPedidoMesa(numero);
+    } else {
+      guardarPedidoMesa(numero, nuevoPedido, nuevosPagados, nuevosPagos);
+    }
 
     setModalitrocodigo(false);
     setcodgoigresado("");
