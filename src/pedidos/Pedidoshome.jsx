@@ -11,6 +11,8 @@ const Pedidoshome = () => {
   const { numero } = useParams();
   const navigation = useNavigate();
   const [pedidoExistente, setPedidoExistente] = useState([]);
+  const [pagadosExistente, setPagadosExistente] = useState([]);
+  const [pagosPorItemExistente, setPagosPorItemExistente] = useState({});
   const [extras, setExtras] = useState({});
   const [cantidades, setCantidades] = useState({});
   const [search, setSearch] = useState("");
@@ -34,8 +36,12 @@ const Pedidoshome = () => {
       try {
         const snap = await getDoc(doc(db, "pedidos", `mesa${numero}`));
         if (snap.exists()) {
-          const items = snap.data().items;
-          if (Array.isArray(items)) setPedidoExistente(items);
+          const d = snap.data();
+          if (Array.isArray(d.items)) setPedidoExistente(d.items);
+          if (Array.isArray(d.pagados)) setPagadosExistente(d.pagados);
+          if (d.pagosPorItem && typeof d.pagosPorItem === "object") {
+            setPagosPorItemExistente(d.pagosPorItem);
+          }
         }
       } catch (e) {
         console.error("Error cargando pedido existente:", e);
@@ -162,7 +168,13 @@ const Pedidoshome = () => {
     alert("✅ Tu pedido ha sido enviado: " + resumen + ". ¡Gracias!");
 
     // Guardar en Firebase (única fuente de verdad)
-    guardarPedidoMesa(numero, pedidosCombinados, [], {}, esNuevo);
+    guardarPedidoMesa(
+      numero,
+      pedidosCombinados,
+      pagadosExistente,
+      pagosPorItemExistente,
+      esNuevo,
+    );
 
     setOrdenes([]);
     ira();

@@ -211,12 +211,6 @@ const Mesashome = () => {
     setVuelto(0);
   };
 
-  const resetPagados = () => {
-    setPagados([]);
-    setPagosPorItem({});
-    guardarPedidoMesa(numero, pedido, [], {});
-  };
-
   const totalPedido = pedido.reduce(
     (sum, p) => sum + Number(p.precioVenta || 0),
     0,
@@ -380,7 +374,6 @@ const Mesashome = () => {
       ]);
 
       borrarMesa();
-      resetPagados();
       setItemsSeleccionados([]);
 
       navigate(`/`);
