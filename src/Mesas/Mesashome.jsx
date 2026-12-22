@@ -259,7 +259,7 @@ const Mesashome = () => {
 
       if (Object.keys(updates).length > 0) {
         await updateDoc(ref, updates);
-        console.log("✅ Bodega actualizada:", updates);
+        //  console.log("✅ Bodega actualizada:", updates);
       }
     } catch (error) {
       console.error("❌ Error actualizando bodega:", error);
@@ -309,12 +309,13 @@ const Mesashome = () => {
         }
       }
 
-      console.log("✅ Ingredientes gastados guardados en Firebase");
+      // console.log("✅ Ingredientes gastados guardados en Firebase");
     } catch (error) {
       console.error("❌ Error guardando ingredientes gastados:", error);
     }
   };
 
+  //console.log("pedidofin ", pedido);
   const finalizarPedido = async () => {
     if (pedido.length === 0) return;
     if (finalizandoRef.current) return;
@@ -346,7 +347,7 @@ const Mesashome = () => {
     });
 
     const ingredientesActualizados = Object.values(mapaIngredientes);
-    console.log(ingredientesActualizados); */
+   // console.log(ingredientesActualizados); */
 
     try {
       const userDocRef = doc(db, "usuarios", "principamorasadmi@moritas.com");

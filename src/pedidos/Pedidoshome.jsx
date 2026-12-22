@@ -17,7 +17,7 @@ const Pedidoshome = () => {
   const [cantidades, setCantidades] = useState({});
   const [search, setSearch] = useState("");
   const [ordenes, setOrdenes] = useState([]);
-  console.log(ordenes);
+  // console.log(ordenes);
 
   const ira = () => {
     navigation(`/mesa/${numero}`); // Ruta que definiste en App
@@ -94,6 +94,7 @@ const Pedidoshome = () => {
 
   const handleAgregarPedido = (key, plato) => {
     const cantidad = cantidades[key] || 1;
+    // console.log(menu, "platosdefirbaseyaeditado");
 
     // respuestas de selects
     const respuestasSelect = selecciones[key] || {};
@@ -121,6 +122,7 @@ const Pedidoshome = () => {
         id: Math.random().toString(36).substr(2, 9),
         nombre: plato.alias[0],
         detalle: Object.keys(detalleFinal).length > 0 ? detalleFinal : null,
+        cheftom: plato.cheftom,
         tipo: plato.tipo,
         precioVenta: plato.precioVenta,
         ingredientes: plato.ingredientes || [],
@@ -265,8 +267,6 @@ const Pedidoshome = () => {
       },
     }));
   };
-
-  console.log();
 
   return (
     <article className="contefull">

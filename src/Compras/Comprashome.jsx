@@ -140,7 +140,7 @@ const Comprashome = () => {
       // Abrir WhatsApp para que el usuario elija a quién enviar
       window.open(`https://wa.me/?text=${mensajeCodificado}`, "_blank");
 
-      console.log("Lista enviada:", listaParaEnviar);
+      //console.log("Lista enviada:", listaParaEnviar);
       alert("✅ Lista de compras enviada exitosamente");
 
       setListaCompras([]);

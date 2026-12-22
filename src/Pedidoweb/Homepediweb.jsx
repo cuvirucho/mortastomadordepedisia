@@ -70,7 +70,7 @@ const Homepediweb = () => {
 
       if (Object.keys(updates).length > 0) {
         await updateDoc(ref, updates);
-        console.log("✅ Bodega actualizada:", updates);
+        // console.log("✅ Bodega actualizada:", updates);
       }
     } catch (error) {
       console.error("❌ Error actualizando bodega:", error);
@@ -206,7 +206,7 @@ const Homepediweb = () => {
             );
             await updateDoc(pedidoRef, { entregado: true });
 
-            console.log(pedidoEncontrado);
+            // console.log(pedidoEncontrado);
 
             alert(
               `Pedido de ${pedidoEncontrado.form.nombrecliente} marcado como entregado ✅`,
@@ -232,7 +232,7 @@ const Homepediweb = () => {
     };
   }, [scanning]);
 
-  console.log(selectedPedido);
+  //  console.log(selectedPedido);
 
   return (
     <div className="contfulpediwqeb">

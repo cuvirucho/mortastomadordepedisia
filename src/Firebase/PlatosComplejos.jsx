@@ -20,9 +20,10 @@ export const obtenerPlatosComplejos = async (userEmail) => {
       alias: Array.isArray(plato.alias) ? plato.alias : [],
       items: Array.isArray(plato.items) ? plato.items : [],
       preguntas: plato.preguntas || {},
-      precioVenta:plato.precioVenta || {},
+      cheftom: plato.cheftom || false,
+      precioVenta: plato.precioVenta || {},
       etiquetas: Array.isArray(plato.etiquetas) ? plato.etiquetas : [],
-      ingredientes: Array.isArray(plato.ingredientes) ? plato.ingredientes:[],
+      ingredientes: Array.isArray(plato.ingredientes) ? plato.ingredientes : [],
     };
   });
 
